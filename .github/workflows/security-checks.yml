@@ -1,0 +1,36 @@
+
+name: Security Checks in CI/CD
+
+on:
+  push:
+    branches:
+      - feature/SecurityChecks
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  security-check:
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: Security_Checks_in_CICD_Pipelines
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install Dependencies
+        run: npm ci
+
+      - name: Run Dependency Security Audit
+        run: npm audit --audit-level=high
+
+      - name: Verify Application Syntax
+        run: node --check app.js
